@@ -1,0 +1,9 @@
+---
+- name: install-munge
+  ansible.builtin.dnf:
+    name:
+      - munge
+    state: latest
+    update_cache: yes
+    become: true
+
