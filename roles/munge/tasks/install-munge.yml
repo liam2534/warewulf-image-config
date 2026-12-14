@@ -5,5 +5,11 @@
       - munge
     state: latest
     update_cache: yes
-    become: true
+  become: true
 
+- name: enable-munge
+  ansible.builtin.systemd:
+    name: munge.service
+    enabled: true
+    started: true
+  become: true 
