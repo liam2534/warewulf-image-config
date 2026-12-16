@@ -1,9 +1,10 @@
 ---
-- name: install-mariadb
+- name: install mariadb and dependencies
   ansible.builtin.dnf:
     name:
+      - python3-PyMySQL
       - mariadb-server
-    state: latest
+    state: present
     update_cache: yes
   become: true
 
@@ -13,3 +14,18 @@
     enabled: true
     state: started
   become: true
+
+- name: Remove anonymous users
+  community.mysql.mysql_user:
+    name: ''
+    host_all: true
+    state: absent
+    login_unix_socket: /var/lib/mysql/mysql.sock
+  become: true
+
+- name: Remove test database
+  community.mysql.mysql_db:
+    name: test
+    state: absent
+    login_unix_socket: /var/lib/mysql/mysql.sock
+  beceome: true
