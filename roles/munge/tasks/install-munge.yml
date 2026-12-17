@@ -1,5 +1,5 @@
 ---
-- name: install-munge
+- name: install munge
   ansible.builtin.dnf:
     name:
       - munge
@@ -7,9 +7,18 @@
     update_cache: yes
   become: true
 
-- name: enable-munge
+- name: enable munge
   ansible.builtin.systemd:
     name: munge.service
     enabled: true
     started: true
   become: true 
+
+- name: make munge key
+  ansible.builtin.command: /usr/sbin/mungekey --verbose
+  args:
+    creates: /etc/munge/munge.key
+  become: true
+  become_user: munge
+
+    
