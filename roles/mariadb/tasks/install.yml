@@ -1,0 +1,7 @@
+---
+- name: Install MariaDB server
+  ansible.builtin.dnf:
+    name:
+      - mariadb-server
+      - mariadb
+    state: present

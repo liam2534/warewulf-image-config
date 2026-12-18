@@ -1,0 +1,54 @@
+---
+- name: Create the slurm group
+  ansible.builtin.group:
+    name: slurm
+    gid: "{{ slurm_gid }}"
+
+- name: Create the slurm user
+  ansible.builtin.user:
+    name: slurm
+    uid: "{{ slurm_uid }}"
+    group: slurm
+    comment: SLURM Workload Manager
+    home: /var/lib/slurm
+    shell: /sbin/nologin
+    create_home: true
+
+- name: Find the local Slurm compute RPMs on the head node
+  ansible.builtin.find:
+    paths: "{{ slurm_rpm_dir }}"
+    patterns:
+      - "slurm-{{ slurm_version }}-*.rpm"
+      - "slurm-libs-{{ slurm_version }}-*.rpm"
+      - "slurm-perlapi-{{ slurm_version }}-*.rpm"
+      - "slurm-slurmd-{{ slurm_version }}-*.rpm"
+  delegate_to: localhost
+  become: true
+  register: slurmd_rpms
+
+- name: Require the local Slurm compute RPMs
+  ansible.builtin.assert:
+    that:
+      - slurmd_rpms.files | selectattr('path', 'search', '/slurm-' ~ slurm_version ~ '-') | list | length == 1
+      - slurmd_rpms.files | selectattr('path', 'search', '/slurm-slurmd-') | list | length == 1
+    fail_msg: "Build Slurm {{ slurm_version }} on the head node first."
+
+- name: Create the image RPM directory
+  ansible.builtin.file:
+    path: /var/tmp/slurm-rpms
+    state: directory
+    mode: "0755"
+
+- name: Copy the Slurm compute RPMs into the image
+  ansible.builtin.copy:
+    src: "{{ item.path }}"
+    dest: "/var/tmp/slurm-rpms/{{ item.path | basename }}"
+    mode: "0644"
+  loop: "{{ slurmd_rpms.files }}"
+
+- name: Install the Slurm compute RPMs
+  ansible.builtin.dnf:
+    name: "{{ slurmd_rpms.files | map(attribute='path') | map('basename') | map('regex_replace', '^', '/var/tmp/slurm-rpms/') | list }}"
+    state: present
+    disable_gpg_check: true
+    install_weak_deps: false

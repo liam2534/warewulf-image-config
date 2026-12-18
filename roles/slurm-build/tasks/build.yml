@@ -1,0 +1,43 @@
+---
+- name: Create the Slurm build directory
+  ansible.builtin.file:
+    path: "{{ slurm_build_dir }}"
+    state: directory
+    mode: "0755"
+
+- name: Create the Slurm RPM directory
+  ansible.builtin.file:
+    path: "{{ slurm_rpm_dir }}"
+    state: directory
+    mode: "0755"
+
+- name: Download the Slurm source tarball
+  ansible.builtin.get_url:
+    url: "{{ slurm_tarball_url }}"
+    dest: "{{ slurm_build_dir }}/slurm-{{ slurm_version }}.tar.bz2"
+    mode: "0644"
+
+- name: Check for the controller RPM from this version
+  ansible.builtin.find:
+    paths: "{{ slurm_rpm_dir }}"
+    patterns: "slurm-slurmctld-{{ slurm_version }}-*.rpm"
+  register: slurm_built_rpms
+
+- name: Build the Slurm RPMs
+  ansible.builtin.command: rpmbuild -ta slurm-{{ slurm_version }}.tar.bz2
+  args:
+    chdir: "{{ slurm_build_dir }}"
+  environment:
+    HOME: /root
+  when: slurm_built_rpms.matched | int == 0
+
+- name: Confirm the Slurm RPMs exist
+  ansible.builtin.find:
+    paths: "{{ slurm_rpm_dir }}"
+    patterns: "slurm-slurmctld-{{ slurm_version }}-*.rpm"
+  register: slurm_built_rpms_after
+
+- name: Stop when the Slurm build produced no controller RPM
+  ansible.builtin.fail:
+    msg: "No slurm-slurmctld-{{ slurm_version }} RPM in {{ slurm_rpm_dir }}"
+  when: slurm_built_rpms_after.matched | int == 0

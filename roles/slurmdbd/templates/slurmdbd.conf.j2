@@ -1,0 +1,12 @@
+AuthType=auth/munge
+DbdHost={{ slurmctld_host }}
+DbdPort=6819
+SlurmUser=slurm
+LogFile=/var/log/slurm/slurmdbd.log
+PidFile=/run/slurmdbd.pid
+StorageType=accounting_storage/mysql
+StorageHost=localhost
+StoragePort=3306
+StorageUser={{ slurm_db_user }}
+StoragePass={{ slurm_db_password }}
+StorageLoc={{ slurm_db_name }}

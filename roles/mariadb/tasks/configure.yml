@@ -1,0 +1,61 @@
+---
+- name: Create the Slurm configuration directory
+  ansible.builtin.file:
+    path: /etc/slurm
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Check for the accounting database password
+  ansible.builtin.stat:
+    path: "{{ slurm_db_password_file }}"
+  register: slurm_db_password_stat
+
+- name: Generate the accounting database password
+  ansible.builtin.command: openssl rand -hex 24
+  register: slurm_db_password_generated
+  when: not slurm_db_password_stat.stat.exists
+  no_log: true
+
+- name: Store the accounting database password
+  ansible.builtin.copy:
+    dest: "{{ slurm_db_password_file }}"
+    content: "{{ slurm_db_password_generated.stdout }}\n"
+    owner: root
+    group: root
+    mode: "0600"
+  when: not slurm_db_password_stat.stat.exists
+  no_log: true
+
+- name: Read the accounting database password
+  ansible.builtin.slurp:
+    src: "{{ slurm_db_password_file }}"
+  register: slurm_db_password_slurp
+  no_log: true
+
+- name: Set the accounting database password fact
+  ansible.builtin.set_fact:
+    slurm_db_password: "{{ slurm_db_password_slurp.content | b64decode | trim }}"
+  no_log: true
+
+- name: Check whether the accounting database exists
+  ansible.builtin.command: mysql --protocol=socket -Nse "SHOW DATABASES LIKE '{{ slurm_db_name }}'"
+  register: slurm_db_exists
+  changed_when: false
+
+- name: Create the accounting database
+  ansible.builtin.command: mysql --protocol=socket -e "CREATE DATABASE {{ slurm_db_name }}"
+  when: slurm_db_exists.stdout | length == 0
+
+- name: Create or update the accounting database users
+  ansible.builtin.command: mysql --protocol=socket -e "{{ item }}"
+  loop:
+    - "CREATE USER IF NOT EXISTS '{{ slurm_db_user }}'@'localhost' IDENTIFIED BY '{{ slurm_db_password }}'"
+    - "CREATE USER IF NOT EXISTS '{{ slurm_db_user }}'@'127.0.0.1' IDENTIFIED BY '{{ slurm_db_password }}'"
+    - "ALTER USER '{{ slurm_db_user }}'@'localhost' IDENTIFIED BY '{{ slurm_db_password }}'"
+    - "ALTER USER '{{ slurm_db_user }}'@'127.0.0.1' IDENTIFIED BY '{{ slurm_db_password }}'"
+    - "GRANT ALL PRIVILEGES ON {{ slurm_db_name }}.* TO '{{ slurm_db_user }}'@'localhost'"
+    - "GRANT ALL PRIVILEGES ON {{ slurm_db_name }}.* TO '{{ slurm_db_user }}'@'127.0.0.1'"
+    - "FLUSH PRIVILEGES"
+  no_log: true

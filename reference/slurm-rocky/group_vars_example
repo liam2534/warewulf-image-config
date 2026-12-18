@@ -1,0 +1,5 @@
+cat << "EOF" | sudo tee /etc/ansible/group_vars/all
+---
+rocky_linux10_slurm_controller_node_ip: <CONTROLLER_IP>
+rocky_linux10_slurm_compute_node_ip: <COMPUTE_IP>
+EOF

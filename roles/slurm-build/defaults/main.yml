@@ -1,0 +1,5 @@
+---
+slurm_version: "26.11.1"
+slurm_tarball_url: "https://download.schedmd.com/slurm/slurm-{{ slurm_version }}.tar.bz2"
+slurm_build_dir: /root/slurm-build
+slurm_rpm_dir: /root/rpmbuild/RPMS/x86_64

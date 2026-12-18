@@ -1,0 +1,9 @@
+---
+- name: Install slurmd
+  ansible.builtin.import_tasks: install.yml
+
+- name: Configure slurmd
+  ansible.builtin.import_tasks: configure.yml
+
+- name: Enable slurmd for the next boot
+  ansible.builtin.import_tasks: service.yml

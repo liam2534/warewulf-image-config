@@ -1,0 +1,9 @@
+---
+- name: Install slurmctld
+  ansible.builtin.import_tasks: install.yml
+
+- name: Configure slurmctld
+  ansible.builtin.import_tasks: configure.yml
+
+- name: Start slurmctld
+  ansible.builtin.import_tasks: service.yml

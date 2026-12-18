@@ -1,0 +1,6 @@
+---
+- name: Enable slurmd for the next boot
+  ansible.builtin.file:
+    src: /usr/lib/systemd/system/slurmd.service
+    dest: /etc/systemd/system/multi-user.target.wants/slurmd.service
+    state: link

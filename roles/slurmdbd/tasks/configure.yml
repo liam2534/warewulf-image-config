@@ -1,0 +1,33 @@
+---
+- name: Read the accounting database password
+  ansible.builtin.slurp:
+    src: "{{ slurm_db_password_file }}"
+  register: slurm_db_password_slurp
+  no_log: true
+
+- name: Set the accounting database password fact
+  ansible.builtin.set_fact:
+    slurm_db_password: "{{ slurm_db_password_slurp.content | b64decode | trim }}"
+  no_log: true
+
+- name: Create slurmdbd directories
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: slurm
+    group: slurm
+    mode: "0755"
+  loop:
+    - /etc/slurm
+    - /var/log/slurm
+    - /var/lib/slurm
+
+- name: Install slurmdbd.conf
+  ansible.builtin.template:
+    src: slurmdbd.conf.j2
+    dest: /etc/slurm/slurmdbd.conf
+    owner: slurm
+    group: slurm
+    mode: "0600"
+  notify: Restart slurmdbd
+  no_log: true

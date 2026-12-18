@@ -1,0 +1,6 @@
+---
+- name: Enable and start slurmctld
+  ansible.builtin.systemd:
+    name: slurmctld
+    enabled: true
+    state: started

@@ -1,0 +1,25 @@
+---
+- name: Enable CRB for munge-devel
+  ansible.builtin.command: dnf config-manager --set-enabled crb
+  register: crb_enable
+  changed_when: crb_enable.stdout is search('(?i)enabl')
+
+- name: Install Slurm RPM build packages
+  ansible.builtin.dnf:
+    name:
+      - autoconf
+      - automake
+      - dbus-devel
+      - gcc
+      - libbpf-devel
+      - make
+      - mariadb-devel
+      - munge-devel
+      - pam-devel
+      - perl-devel
+      - perl-ExtUtils-MakeMaker
+      - pkgconf-pkg-config
+      - python3
+      - readline-devel
+      - rpm-build
+    state: present

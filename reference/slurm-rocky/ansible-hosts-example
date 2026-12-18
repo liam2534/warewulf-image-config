@@ -1,0 +1,8 @@
+cat << "EOF" | sudo tee /etc/ansible/hosts
+[rocky-linux10-slurm]
+rocky-linux10-slurm-controller-node ansible_ssh_host=<CONTROLLER_IP>
+rocky-linux10-slurm-compute-node ansible_ssh_host=<COMPUTE_IP>
+[rocky-linux10-slurm:vars]
+ansible_user=root
+ansible_ssh_common_args='-o StrictHostKeyChecking=no'
+EOF

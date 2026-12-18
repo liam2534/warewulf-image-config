@@ -1,0 +1,70 @@
+---
+# slurmd and Munge inside the Warewulf Rocky 10 compute image.
+# Run this on the head node after playbooks/slurm-head.yml.
+# The image is not booted here, so units are enabled and nothing is started.
+#
+#   ansible-playbook playbooks/slurm-compute-image.yml
+#
+# Override the rootfs with -e warewulf_rootfs=/var/lib/warewulf/chroots/IMAGE/rootfs
+# Requires the community.general collection for the chroot connection.
+
+- name: Check the Rocky 10 image, Munge key, and Slurm RPMs
+  hosts: head
+  become: true
+  gather_facts: false
+
+  tasks:
+    - name: Check the Warewulf image rootfs
+      ansible.builtin.stat:
+        path: "{{ warewulf_rootfs }}"
+      register: warewulf_rootfs_stat
+
+    - name: Stop when the Rocky 10 image is not on disk
+      ansible.builtin.fail:
+        msg: >-
+          {{ warewulf_rootfs }} is not a directory.
+          Import the Rocky 10 Warewulf image, or pass -e warewulf_rootfs=...
+      when: not warewulf_rootfs_stat.stat.isdir
+
+    - name: Check the head-node Munge key
+      ansible.builtin.stat:
+        path: /etc/munge/munge.key
+      register: head_munge_key
+
+    - name: Stop when the head node has no Munge key
+      ansible.builtin.fail:
+        msg: Run playbooks/slurm-head.yml first so /etc/munge/munge.key exists.
+      when: not head_munge_key.stat.isreg | default(false)
+
+    - name: Check for the local slurmd RPM
+      ansible.builtin.find:
+        paths: "{{ slurm_rpm_dir }}"
+        patterns: "slurm-slurmd-{{ slurm_version }}-*.rpm"
+      register: head_slurmd_rpm
+      failed_when: false
+
+    - name: Stop when the head node has no Slurm compute RPM
+      ansible.builtin.fail:
+        msg: Run playbooks/slurm-head.yml first so {{ slurm_rpm_dir }} contains the Slurm RPMs.
+      when: head_slurmd_rpm.matched | default(0) | int == 0
+
+- name: Munge in the Rocky 10 image
+  hosts: compute_image
+  connection: community.general.chroot
+  become: true
+  gather_facts: false
+  vars:
+    ansible_host: "{{ warewulf_rootfs }}"
+  roles:
+    - role: munge
+      tasks_from: image.yml
+
+- name: slurmd in the Rocky 10 image
+  hosts: compute_image
+  connection: community.general.chroot
+  become: true
+  gather_facts: false
+  vars:
+    ansible_host: "{{ warewulf_rootfs }}"
+  roles:
+    - slurmd

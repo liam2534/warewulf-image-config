@@ -1,0 +1,6 @@
+---
+- name: Install Slurm build dependencies
+  ansible.builtin.import_tasks: install.yml
+
+- name: Build Slurm RPMs
+  ansible.builtin.import_tasks: build.yml

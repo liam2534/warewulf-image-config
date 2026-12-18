@@ -1,0 +1,26 @@
+---
+- name: Install Munge in the image
+  ansible.builtin.import_tasks: install.yml
+
+- name: Create the systemd wants directory
+  ansible.builtin.file:
+    path: /etc/systemd/system/multi-user.target.wants
+    state: directory
+    mode: "0755"
+
+- name: Install the head-node Munge key into the image
+  ansible.builtin.copy:
+    src: /etc/munge/munge.key
+    dest: "{{ warewulf_rootfs }}/etc/munge/munge.key"
+    owner: munge
+    group: munge
+    mode: "0600"
+  delegate_to: localhost
+  become: true
+  no_log: true
+
+- name: Enable munge for the next boot
+  ansible.builtin.file:
+    src: /usr/lib/systemd/system/munge.service
+    dest: /etc/systemd/system/multi-user.target.wants/munge.service
+    state: link

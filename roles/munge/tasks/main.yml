@@ -1,0 +1,9 @@
+---
+- name: Install Munge
+  ansible.builtin.import_tasks: install.yml
+
+- name: Configure Munge
+  ansible.builtin.import_tasks: configure.yml
+
+- name: Start Munge
+  ansible.builtin.import_tasks: service.yml

@@ -1,0 +1,39 @@
+---
+- name: Create the slurm group
+  ansible.builtin.group:
+    name: slurm
+    gid: "{{ slurm_gid }}"
+
+- name: Create the slurm user
+  ansible.builtin.user:
+    name: slurm
+    uid: "{{ slurm_uid }}"
+    group: slurm
+    comment: SLURM Workload Manager
+    home: /var/lib/slurm
+    shell: /sbin/nologin
+    create_home: true
+
+- name: Find the local slurmdbd RPMs
+  ansible.builtin.find:
+    paths: "{{ slurm_rpm_dir }}"
+    patterns:
+      - "slurm-{{ slurm_version }}-*.rpm"
+      - "slurm-libs-{{ slurm_version }}-*.rpm"
+      - "slurm-perlapi-{{ slurm_version }}-*.rpm"
+      - "slurm-slurmdbd-{{ slurm_version }}-*.rpm"
+  register: slurmdbd_rpms
+
+- name: Require the local slurmdbd RPMs
+  ansible.builtin.assert:
+    that:
+      - slurmdbd_rpms.files | selectattr('path', 'search', '/slurm-' ~ slurm_version ~ '-') | list | length == 1
+      - slurmdbd_rpms.files | selectattr('path', 'search', '/slurm-slurmdbd-') | list | length == 1
+    fail_msg: "Build Slurm {{ slurm_version }} first so {{ slurm_rpm_dir }} contains the slurmdbd RPMs."
+
+- name: Install the local slurmdbd RPMs
+  ansible.builtin.dnf:
+    name: "{{ slurmdbd_rpms.files | map(attribute='path') | list }}"
+    state: present
+    disable_gpg_check: true
+    install_weak_deps: false

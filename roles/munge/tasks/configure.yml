@@ -1,0 +1,14 @@
+---
+- name: Generate the Munge key once
+  ansible.builtin.command: mungekey
+  args:
+    creates: /etc/munge/munge.key
+  notify: Restart munge
+
+- name: Restrict the Munge key
+  ansible.builtin.file:
+    path: /etc/munge/munge.key
+    owner: munge
+    group: munge
+    mode: "0600"
+  notify: Restart munge

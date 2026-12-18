@@ -1,0 +1,32 @@
+---
+- name: Create the munge group
+  ansible.builtin.group:
+    name: munge
+    gid: "{{ munge_gid }}"
+
+- name: Create the munge user
+  ansible.builtin.user:
+    name: munge
+    uid: "{{ munge_uid }}"
+    group: munge
+    comment: MUNGE Uid 'N' Gid Emporium
+    home: /var/lib/munge
+    shell: /sbin/nologin
+    create_home: true
+
+- name: Install munge
+  ansible.builtin.dnf:
+    name: munge
+    state: present
+
+- name: Create munge directories
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: munge
+    group: munge
+    mode: "0755"
+  loop:
+    - /etc/munge
+    - /var/lib/munge
+    - /var/log/munge

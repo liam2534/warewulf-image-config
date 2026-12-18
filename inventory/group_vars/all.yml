@@ -1,0 +1,22 @@
+---
+warewulf_rootfs: /var/lib/warewulf/chroots/rocky-10/rootfs
+
+slurm_cluster_name: cluster
+slurm_compute_node_name: n1
+slurm_partition_name: compute
+slurmctld_host: "{{ lookup('ansible.builtin.pipe', 'hostname -f') }}"
+
+munge_uid: 2001
+munge_gid: 2001
+slurm_uid: 2002
+slurm_gid: 2002
+
+slurm_state_save: /var/spool/slurm/ctld
+slurm_slurmd_spool: /var/spool/slurmd
+
+slurm_version: "26.11.1"
+slurm_rpm_dir: /root/rpmbuild/RPMS/x86_64
+
+slurm_db_name: slurm_acct_db
+slurm_db_user: slurm
+slurm_db_password_file: /etc/slurm/accounting.password

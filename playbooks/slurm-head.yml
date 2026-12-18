@@ -1,0 +1,39 @@
+---
+# Head node: Munge, MariaDB, a local Slurm 26.11.1 RPM build, slurmdbd, then slurmctld.
+#
+#   ansible-playbook playbooks/slurm-head.yml
+
+- name: Munge on the head node
+  hosts: head
+  become: true
+  gather_facts: true
+  roles:
+    - munge
+
+- name: MariaDB on the head node
+  hosts: head
+  become: true
+  gather_facts: false
+  roles:
+    - mariadb
+
+- name: Build Slurm RPMs on the head node
+  hosts: head
+  become: true
+  gather_facts: false
+  roles:
+    - slurm-build
+
+- name: slurmdbd on the head node
+  hosts: head
+  become: true
+  gather_facts: true
+  roles:
+    - slurmdbd
+
+- name: slurmctld on the head node
+  hosts: head
+  become: true
+  gather_facts: true
+  roles:
+    - slurmctld

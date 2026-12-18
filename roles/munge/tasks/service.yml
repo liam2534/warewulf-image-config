@@ -1,0 +1,6 @@
+---
+- name: Enable and start munge
+  ansible.builtin.systemd:
+    name: munge
+    enabled: true
+    state: started
