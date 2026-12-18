@@ -1,48 +1,11 @@
 ---
-- name: Install EPEL
+- name: Upgrade all packages on both hosts
+  become: true
   ansible.builtin.dnf:
-    name: epel-release
-    state: present
-  become: true
+    name: "*"
+    state: latest
 
-- name: Find the locally built slurm and slurmctld RPMs
-  ansible.builtin.find:
-    paths: "{{ slurm_rpm_dir }}"
-    patterns:
-      - "slurm-[0-9]*.rpm"
-      - "slurm-slurmctld-*.rpm"
-
-  register: slurmctld_rpm_find
-
-- name: Require both controller RPMs from rpmbuild
-  ansible.builtin.assert:
-    that:
-      - slurmctld_rpm_find.matched == 2
-    fail_msg: >-
-      Expected slurm-<version>.rpm and slurm-slurmctld-<version>.rpm in
-      {{ slurm_rpm_dir }}. rpmbuild -ta writes those files; it does not
-      install them. Set slurm_rpm_dir if the build ran as another user.
-
-- name: Install slurm and slurmctld from the local build
-  ansible.builtin.dnf:
-    name: "{{ slurmctld_rpm_find.files | map(attribute='path') | list }}"
-    state: present
-    disable_gpg_check: true
-    install_weak_deps: false
-  become: true
-
-- name: Create the slurm group
-  ansible.builtin.group:
-    name: slurm
-    system: true
-  become: true
-
-- name: Create the slurm user
-  ansible.builtin.user:
-    name: slurm
-    group: slurm
-    system: true
-    shell: /sbin/nologin
-    home: /var/lib/slurm
-    create_home: false
-  become: true
+- name: Pull down the slurm 25.05 tarball
+  ansible.builtin.get_url:
+    url: https://download.schedmd.com/slurm/slurm-25.05.5.tar.bz2
+    dest: /root/slurm-25.05.5.tar.bz2

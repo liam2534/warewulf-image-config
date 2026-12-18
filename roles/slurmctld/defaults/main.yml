@@ -1,3 +1,0 @@
----
-# Directory written by `rpmbuild -ta` when the build runs as liam.
-slurm_rpm_dir: /home/liam/rpmbuild/RPMS/x86_64
