@@ -1,0 +1,24 @@
+---
+- name: Create the login user in wheel
+  ansible.builtin.user:
+    name: "{{ init_setup_user }}"
+    groups: wheel
+    append: true
+    shell: /bin/bash
+    create_home: true
+
+- name: Create the user SSH directory
+  ansible.builtin.file:
+    path: "/home/{{ init_setup_user }}/.ssh"
+    state: directory
+    owner: "{{ init_setup_user }}"
+    group: "{{ init_setup_user }}"
+    mode: "0700"
+
+- name: Install the user authorized key
+  ansible.builtin.copy:
+    src: "{{ init_setup_ssh_key }}"
+    dest: "/home/{{ init_setup_user }}/.ssh/authorized_keys"
+    owner: "{{ init_setup_user }}"
+    group: "{{ init_setup_user }}"
+    mode: "0600"

@@ -1,0 +1,31 @@
+---
+- name: Create the sshd drop-in directory
+  ansible.builtin.file:
+    path: /etc/ssh/sshd_config.d
+    state: directory
+    owner: root
+    group: root
+    mode: "0700"
+
+- name: Turn off SSH password authentication
+  ansible.builtin.copy:
+    dest: /etc/ssh/sshd_config.d/00-no-password.conf
+    owner: root
+    group: root
+    mode: "0600"
+    content: |
+      PasswordAuthentication no
+      KbdInteractiveAuthentication no
+      PubkeyAuthentication yes
+
+- name: Create the systemd wants directory
+  ansible.builtin.file:
+    path: /etc/systemd/system/multi-user.target.wants
+    state: directory
+    mode: "0755"
+
+- name: Enable sshd for the next boot
+  ansible.builtin.file:
+    src: /usr/lib/systemd/system/sshd.service
+    dest: /etc/systemd/system/multi-user.target.wants/sshd.service
+    state: link

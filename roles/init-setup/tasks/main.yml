@@ -1,0 +1,12 @@
+---
+- name: Update image packages
+  ansible.builtin.import_tasks: update.yml
+
+- name: Install and configure SSH
+  ansible.builtin.import_tasks: ssh.yml
+
+- name: Create the login user
+  ansible.builtin.import_tasks: login.yml
+
+- name: Disable SELinux in the image
+  ansible.builtin.import_tasks: selinux.yml

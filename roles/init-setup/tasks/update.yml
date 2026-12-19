@@ -1,0 +1,10 @@
+---
+- name: Update all packages in the image
+  ansible.builtin.dnf:
+    name: "*"
+    state: latest
+
+- name: Install the SSH server
+  ansible.builtin.dnf:
+    name: openssh-server
+    state: present

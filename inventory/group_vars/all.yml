@@ -1,5 +1,5 @@
 ---
-warewulf_rootfs: /var/lib/warewulf/chroots/rocky-10/rootfs
+warewulf_rootfs: /var/lib/warewulf/chroots/rocky-10prod/rootfs
 
 slurm_cluster_name: cluster
 slurm_compute_node_name: n1

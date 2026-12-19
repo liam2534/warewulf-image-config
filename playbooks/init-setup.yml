@@ -1,0 +1,36 @@
+---
+# Login, SSH, updates, and SELinux for the rocky-10prod compute image.
+# Run this on the head node. The image is not booted here, so sshd is
+# enabled and not started.
+#
+#   ansible-playbook playbooks/init-setup.yml
+#
+# Requires the community.general collection for the chroot connection.
+
+- name: Check the rocky-10prod image
+  hosts: head
+  become: true
+  gather_facts: false
+
+  tasks:
+    - name: Check the Warewulf image rootfs
+      ansible.builtin.stat:
+        path: "{{ warewulf_rootfs }}"
+      register: warewulf_rootfs_stat
+
+    - name: Stop when the rocky-10prod image is not on disk
+      ansible.builtin.fail:
+        msg: >-
+          {{ warewulf_rootfs }} is not a directory.
+          Copy rocky-10 to rocky-10prod, or pass -e warewulf_rootfs=...
+      when: not warewulf_rootfs_stat.stat.isdir
+
+- name: Set up the rocky-10prod image
+  hosts: compute_image
+  connection: community.general.chroot
+  become: true
+  gather_facts: false
+  vars:
+    ansible_host: "{{ warewulf_rootfs }}"
+  roles:
+    - init-setup
